@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import { SITE, AXES } from '../data/site';
 interface Props { title?: string; description?: string; section?: string }
 const { title, description = SITE.description, section = '' } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.nameEn}`;
 const nav = [
   ['home', '/', 'الرئيسية'], ['paths', '/paths/', 'المسارات'], ['axes', '/axes/', 'المحاور'],
   ['data', '/data/', 'البيانات والأدوات'], ['atlas', '/atlas/', 'الأطلس العقاري'],
@@ -48,7 +48,7 @@ const index = [
  <div class="top">
   <a class="logo" href="/" aria-label={`${SITE.name}، الرئيسية`}>
    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#0d4a50"/><path d="M9 30V17l4-3v-3h3v3h8v-3h3v3l4 3v13z" fill="#fff"/><path d="M17 30v-7a3 3 0 0 1 6 0v7" fill="#c9a76a"/></svg>
-   <span>{SITE.name}<small>{SITE.tagline}</small></span>
+   <span>{SITE.name} <span dir="ltr" lang="en" style="font-weight:500;font-size:14px;color:var(--mute)">{SITE.nameEn}</span><small>{SITE.tagline}</small></span>
   </a>
   <div class="srch"><input id="q" type="search" placeholder="ابحث: تملك، إيجار، رسوم، انتفاع…" aria-label="البحث في الدليل" autocomplete="off"><div class="res" id="res"></div></div>
   <select class="lang" id="lang" aria-label="لغة العرض">{SITE.languages.map((l) => <option value={l.code}>{l.label}</option>)}</select>
@@ -60,7 +60,7 @@ const index = [
 </header>
 <div id="main"><slot /></div>
 <footer class="site band"><div class="wrap fgrid">
- <div><b style="color:#fff;font-size:17px">{SITE.name}</b><p>{SITE.description}</p></div>
+ <div><b style="color:#fff;font-size:17px">{SITE.name}</b><br><span dir="ltr" lang="en">{SITE.nameEn}</span><p>{SITE.description}</p></div>
  <div><b style="color:#fff">الدليل</b><br><a href="/axes/">المحاور التسعة</a><br><a href="/glossary/">معجم المصطلحات</a><br><a href="/paths/">المسارات</a><br><a href="/atlas/">الأطلس العقاري</a></div>
  <div><b style="color:#fff">عن الدليل</b><br><a href="/about/">الرسالة وميثاق الاستقلال</a><br><a href="/about/#methodology">المنهجية والتصنيف</a><br><a href="/about/#corrections">سجل التصحيحات</a><br><a href="/about/#funder">الإفصاح عن الجهة الداعمة</a></div>
  <div><b style="color:#fff">النشرة البريدية</b><form id="nl" style="display:flex;gap:6px;margin-top:6px"><input type="email" required placeholder="بريدك الإلكتروني" aria-label="البريد الإلكتروني" style="flex:1;height:44px;border-radius:10px;border:0;padding:0 10px;font-size:16px;color:#18232a"><button class="btn" style="background:#c9a76a;border-color:#c9a76a;color:#1b1406">اشتراك</button></form><p class="note" style="color:#9fc0bd">اشتراك بموافقة صريحة، وإلغاء بنقرة.</p></div>
