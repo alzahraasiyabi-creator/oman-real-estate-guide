@@ -12,7 +12,7 @@ npm run build    # يبني الموقع في مجلد dist
 
 ## النشر
 
-مجلد `dist` يُرفع كما هو إلى أي استضافة مواقع ثابتة (Cloudflare Pages أو Netlify أو GitHub Pages، والخطط المجانية تكفي في البداية).
+الموقع منشور على GitHub Pages: https://alzahraasiyabi-creator.github.io/oman-real-estate-guide/ ، ويتحدث تلقائيًا مع كل دفع إلى الفرع main (انظر `.github/workflows/deploy.yml`).
 عند حجز النطاق: غيّر `site` في `astro.config.mjs` و`contactEmail` في `src/data/site.ts`، واجعل `prelaunch: false` عند الإطلاق.
 
 للعرض من مجلد فرعي أو استضافة ملفات بسيطة: `node scripts/relativize.mjs dist dist-relative`.
