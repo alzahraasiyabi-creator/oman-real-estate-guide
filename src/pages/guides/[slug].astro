@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import DocAside from '../../components/DocAside.astro';
+import Notices from '../../components/Notices.astro';
+import Feedback from '../../components/Feedback.astro';
+import { getCollection, render } from 'astro:content';
+import { axisByN } from '../../data/site';
+export async function getStaticPaths() {
+  return (await getCollection('guides')).map((g) => ({ params: { slug: g.id }, props: { g } }));
+}
+const { g } = Astro.props;
+const { Content } = await render(g);
+const ax = axisByN(g.data.axis);
+---
+<Base title={g.data.title} description={g.data.summary} section="axes"><div class="band"><div class="art">
+ <main class="prose">
+  <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/axes/">المحاور</a> › <a href={`/axes/${ax.slug}/`}>{ax.title}</a></div>
+  <h1>{g.data.title}</h1>
+  <div class="short"><b>الجواب المختصر:</b> {g.data.summary}</div>
+  <Notices notices={g.data.notices} approval={g.data.approval} />
+  <Content />
+  <p class="note" style="margin-top:24px">معلومة توعوية عامة، وليست رأيًا قانونيًا ولا تقييمًا لعقار بعينه. النص العربي المنشور في الجريدة الرسمية هو المرجع الملزم.</p>
+  <Feedback page={g.data.title} />
+ </main>
+ <DocAside approval={g.data.approval} lastReviewed={g.data.lastReviewed} sources={g.data.sources} updates={g.data.updates} needsReview={g.data.needsReview} translation={g.data.translation} axisTitle={ax.title} />
+</div></div></Base>

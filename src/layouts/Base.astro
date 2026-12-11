@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+import { SITE, AXES } from '../data/site';
+interface Props { title?: string; description?: string; section?: string }
+const { title, description = SITE.description, section = '' } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+const nav = [
+  ['home', '/', 'الرئيسية'], ['paths', '/paths/', 'المسارات'], ['axes', '/axes/', 'المحاور'],
+  ['data', '/data/', 'البيانات والأدوات'], ['atlas', '/atlas/', 'الأطلس العقاري'],
+  ['updates', '/updates/', 'المتابعة والتحليل'], ['about', '/about/', 'عن الدليل'],
+];
+// فهرس البحث: يُبنى وقت البناء من كل المحتوى
+const [guides, gloss, paths, atlas, news] = await Promise.all([
+  getCollection('guides'), getCollection('glossary'), getCollection('paths'), getCollection('atlas'), getCollection('news'),
+]);
+const index = [
+  ...guides.map((g) => ({ t: g.data.title, s: 'صفحة دليل · ' + AXES[g.data.axis - 1].title, h: `/guides/${g.id}/`, k: g.data.summary })),
+  ...AXES.map((a) => ({ t: a.title, s: `المحور ${a.n}`, h: `/axes/${a.slug}/`, k: a.desc })),
+  ...gloss.map((g) => ({ t: g.data.term, s: 'المعجم · ' + g.data.en, h: `/glossary/#${g.id}`, k: g.data.def })),
+  ...paths.map((p) => ({ t: p.data.title, s: 'مسار', h: `/paths/${p.id}/`, k: p.data.summary })),
+  ...atlas.map((a) => ({ t: (a.data.level === 'wilayat' ? 'ولاية ' : 'محافظة ') + a.data.nameAr, s: 'الأطلس', h: `/atlas/${a.id}/`, k: a.data.fields.uses.value })),
+  ...news.map((n) => ({ t: n.data.title, s: 'المتابعة والتحليل', h: `/updates/${n.id}/`, k: n.data.summary })),
+  { t: 'حاسبة تكاليف الشراء', s: 'أداة · الرسوم', h: '/data/calculator/', k: 'رسوم التسجيل الرهن 570/2025' },
+  { t: 'أرشيف المؤشرات الرسمية', s: 'البيانات', h: '/data/', k: 'الرقم القياسي لأسعار العقارات التداول' },
+  { t: 'معجم المصطلحات', s: 'المعجم', h: '/glossary/', k: 'مصطلحات' },
+];
+---
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{fullTitle}</title>
+<meta name="claude:search" content="موقع مرجعي عربي عن العقار في سلطنة عُمان: محاور الدليل التسعة، والمسارات حسب المستخدم، ومعجم المصطلحات، وأرشيف المؤشرات الرسمية، وحاسبة تكاليف الشراء، والأطلس العقاري لمحافظة مسقط. كل معلومة موسومة بنوعها ومصدرها وتاريخها. تصميم مؤسسي هادئ بالأخضر البحري، من اليمين لليسار.">
+<meta name="description" content={description}>
+<meta property="og:title" content={fullTitle}>
+<meta property="og:description" content={description}>
+<meta property="og:locale" content="ar_OM">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+{SITE.prelaunch && <div class="prelaunch">نسخة ما قبل الإطلاق · المحتوى مسودات بانتظار اعتماد المؤسس، والأرقام الموسومة «بانتظار الإدخال» أو «توضيحي» ليست للاستخدام</div>}
+<header class="site">
+ <div class="top">
+  <a class="logo" href="/" aria-label={`${SITE.name}، الرئيسية`}>
+   <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#0d4a50"/><path d="M9 30V17l4-3v-3h3v3h8v-3h3v3l4 3v13z" fill="#fff"/><path d="M17 30v-7a3 3 0 0 1 6 0v7" fill="#c9a76a"/></svg>
+   <span>{SITE.name}<small>{SITE.tagline}</small></span>
+  </a>
+  <div class="srch"><input id="q" type="search" placeholder="ابحث: تملك، إيجار، رسوم، انتفاع…" aria-label="البحث في الدليل" autocomplete="off"><div class="res" id="res"></div></div>
+  <select class="lang" id="lang" aria-label="لغة العرض">{SITE.languages.map((l) => <option value={l.code}>{l.label}</option>)}</select>
+ </div>
+ <nav class="main" aria-label="القائمة الرئيسية">
+  {nav.map(([k, h, l]) => <a href={h} aria-current={k === section ? 'page' : undefined}>{l}</a>)}
+ </nav>
+ <div class="tr" id="tr">ترجمة آلية لهذه الصفحة. <b>النص العربي هو المرجع المعتمد</b>، والترجمة ليست مرجعًا قانونيًا مستقلًا. <span class="note">(خدمة الترجمة تُربط عند الإطلاق)</span></div>
+</header>
+<div id="main"><slot /></div>
+<footer class="site band"><div class="wrap fgrid">
+ <div><b style="color:#fff;font-size:17px">{SITE.name}</b><p>{SITE.description}</p></div>
+ <div><b style="color:#fff">الدليل</b><br><a href="/axes/">المحاور التسعة</a><br><a href="/glossary/">معجم المصطلحات</a><br><a href="/paths/">المسارات</a><br><a href="/atlas/">الأطلس العقاري</a></div>
+ <div><b style="color:#fff">عن الدليل</b><br><a href="/about/">الرسالة وميثاق الاستقلال</a><br><a href="/about/#methodology">المنهجية والتصنيف</a><br><a href="/about/#corrections">سجل التصحيحات</a><br><a href="/about/#funder">الإفصاح عن الجهة الداعمة</a></div>
+ <div><b style="color:#fff">النشرة البريدية</b><form id="nl" style="display:flex;gap:6px;margin-top:6px"><input type="email" required placeholder="بريدك الإلكتروني" aria-label="البريد الإلكتروني" style="flex:1;height:44px;border-radius:10px;border:0;padding:0 10px;font-size:16px;color:#18232a"><button class="btn" style="background:#c9a76a;border-color:#c9a76a;color:#1b1406">اشتراك</button></form><p class="note" style="color:#9fc0bd">اشتراك بموافقة صريحة، وإلغاء بنقرة.</p></div>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script is:inline define:vars={{ index }}>
+window.__IDX = index;
+</script>
+<script>
+  const $ = (s: string) => document.querySelector(s) as HTMLElement;
+  // جداول متجاوبة: كل خلية تحمل اسم عمودها على الهاتف
+  document.querySelectorAll('table.stack').forEach((t) => {
+    const heads = [...(t as HTMLTableElement).rows[0].cells].map((c) => c.textContent);
+    t.querySelectorAll('tbody tr').forEach((r) => [...(r as HTMLTableRowElement).cells].forEach((c, i) => c.setAttribute('data-l', heads[i] || '')));
+  });
+  // البحث: يفهم اختلاف الهمزات والتاء المربوطة و«ال» التعريف
+  const norm = (s: string) => s.replace(/[ً-ْ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/(^|\s)(و?ب?ال)/g, '$1');
+  const idx = ((window as any).__IDX as { t: string; s: string; h: string; k: string }[]).map((x) => ({ ...x, n: norm(x.t + ' ' + x.s + ' ' + x.k) }));
+  const q = $('#q') as HTMLInputElement, res = $('#res');
+  const base = document.querySelector('a.logo')!.getAttribute('href')!; // يدعم النشر في مجلد فرعي
+  const link = (h: string) => (base === '/' ? h : base.replace(/index\.html$/, '') + h.replace(/^\//, '').replace(/\/(#|$)/, '/index.html$1'));
+  q.addEventListener('input', () => {
+    const words = norm(q.value.trim()).split(/\s+/).filter(Boolean);
+    if (!words.length) { res.style.display = 'none'; return; }
+    const r = idx.map((x) => ({ x, s: words.reduce((a, w) => a + (norm(x.t).includes(w) ? 3 : x.n.includes(w) ? 1 : -99), 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 8);
+    res.innerHTML = r.length ? r.map(({ x }) => `<a href="${link(x.h)}">${x.t}<small>${x.s}</small></a>`).join('') : `<a href="${link('/glossary/')}">لا نتائج مطابقة<small>تصفح المحاور أو المعجم</small></a>`;
+    res.style.display = 'block';
+  });
+  document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.srch')) res.style.display = 'none'; });
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter') (res.querySelector('a') as HTMLAnchorElement)?.click(); if (e.key === 'Escape') res.style.display = 'none'; });
+  const toast = (m: string) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => (t.style.display = 'none'), 2800); };
+  (window as any).__toast = toast;
+  const lang = $('#lang') as HTMLSelectElement;
+  const setLang = (v: string) => { $('#tr').style.display = v === 'ar' ? 'none' : 'block'; try { localStorage.setItem('lang', v); } catch {} };
+  try { const s = localStorage.getItem('lang'); if (s) { lang.value = s; setLang(s); } } catch {}
+  lang.addEventListener('change', () => setLang(lang.value));
+  $('#nl').addEventListener('submit', (e) => { e.preventDefault(); toast('شكرًا. يُفعّل الاشتراك عند ربط خدمة النشرة البريدية.'); (e.target as HTMLFormElement).reset(); });
+</script>
+</body>
+</html>

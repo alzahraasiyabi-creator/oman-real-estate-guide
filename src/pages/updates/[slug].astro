@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { NEWS_TYPES, STATUS, SOURCE_KIND, fmtDate } from '../../data/site';
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return (await getCollection('news')).map((n) => ({ params: { slug: n.id }, props: { n, guides } }));
+}
+const { n, guides } = Astro.props;
+const { Content } = await render(n);
+const aff = n.data.affects.map((h) => { const g = guides.find((x) => `/guides/${x.id}/` === h); return { h, t: g ? g.data.title : h.replace(/\//g, ' ').trim() }; });
+---
+<Base title={n.data.title} description={n.data.summary} section="updates"><div class="band"><div class="narrow prose">
+ <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/updates/">المتابعة والتحليل</a></div>
+ <span class="stat">{NEWS_TYPES[n.data.type]}</span>
+ <h1 style="margin-top:10px">{n.data.title}</h1>
+ <p class="note">نُشر {fmtDate(n.data.date)} · <span class={`stat ${STATUS[n.data.approval.status].cls}`}>{STATUS[n.data.approval.status].label}</span></p>
+ <div class="short"><b>الخلاصة:</b> {n.data.summary}</div>
+ <Content />
+ <div class="box" style="margin-top:24px"><b>الصفحات المرجعية المتأثرة:</b> {aff.map((a, i) => <>{i > 0 && '، '}<a href={a.h}>{a.t}</a></>)}</div>
+ <div class="box"><b>المصادر:</b><ol style="margin:6px 0 0;padding-inline-start:18px">{n.data.sources.map((s) => <li>{s.url ? <a href={s.url}>{s.title}</a> : s.title} <span class="note">({SOURCE_KIND[s.kind]})</span></li>)}</ol></div>
+ <p class="note">محتوى المتابعة لا يُعدّل بعد نشره إلا بتصحيح معلن يعتمده المؤسس.</p>
+</div></div></Base>

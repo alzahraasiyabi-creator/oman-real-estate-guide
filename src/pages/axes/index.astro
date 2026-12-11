@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { AXES } from '../../data/site';
+const guides = await getCollection('guides');
+---
+<Base title="المحاور" section="axes"><div class="band"><div class="wrap">
+ <h1>المحاور</h1><p class="lede">تسعة محاور تغطي المعرفة العقارية في عُمان، ومعها معجم المصطلحات. كل صفحة تحمل مصدرها وتاريخ آخر مراجعة وسجل تحديثاتها.</p>
+ <div class="grid">{AXES.map((a) => { const c = guides.filter((g) => g.data.axis === a.n).length; return <a class="card" href={`/axes/${a.slug}/`}><h3><span class="n">{a.n}</span>{a.title}</h3><p>{a.desc}</p><p class="note">{c} {c === 1 ? 'صفحة' : 'صفحات'}</p></a>; })}</div>
+ <p style="margin-top:24px"><a class="btn o" href="/glossary/">معجم المصطلحات</a></p>
+</div></div></Base>

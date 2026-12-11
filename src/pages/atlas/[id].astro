@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { STATUS, PROJECT_STATUS, fmtDate } from '../../data/site';
+export async function getStaticPaths() {
+  const all = await getCollection('atlas');
+  return all.map((a) => ({ params: { id: a.id }, props: { a, all } }));
+}
+const { a, all } = Astro.props;
+const d = a.data;
+const parent = d.parent ? all.find((x) => x.id === d.parent) : undefined;
+const children = all.filter((x) => x.data.parent === a.id);
+const F = [['location', 'التعريف والموقع', 'عند التغيير'], ['uses', 'الاستخدامات العقارية', 'سنوي'], ['services', 'الخدمات', 'سنوي'], ['infrastructure', 'البنية الأساسية', 'سنوي'], ['developments', 'التطورات العمرانية', 'ربع سنوي'], ['indicators', 'المؤشرات المتاحة', 'حسب الإصدار']] as const;
+const lvl = { governorate: 'محافظة', wilayat: 'ولاية', area: 'منطقة', project: 'مشروع' }[d.level];
+---
+<Base title={`${lvl} ${d.nameAr}`} section="atlas"><div class="band"><div class="wrap" style="max-width:980px">
+ <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/atlas/">الأطلس</a>{parent && <> › <a href={`/atlas/${parent.id}/`}>{parent.data.nameAr}</a></>}</div>
+ <h1>{lvl} {d.nameAr} <span class="note" dir="ltr">{d.nameEn}</span></h1>
+ <p><span class={`stat ${STATUS[d.approval.status].cls}`}>{STATUS[d.approval.status].label}</span> <span class="note">آخر مراجعة: {fmtDate(d.lastReviewed)}</span></p>
+ <div class="short"><b>الملف الموحد:</b> الحقول نفسها لكل {lvl}، ولكل حقل مصدر وتاريخ تحديث. وصف معرفي محايد، لا مادة ترويجية.</div>
+ <div class="scroll"><table class="stack"><thead><tr><th>الحقل</th><th>المحتوى</th><th>المصدر</th><th>آخر تحديث</th><th>دورية التحديث</th></tr></thead><tbody>
+  {F.map(([k, l, f]) => { const x = d.fields[k]; return <tr><td><b>{l}</b></td><td>{x.value}</td><td>{x.source} <span class="note">({x.sourceKind})</span></td><td>{fmtDate(x.updated)}</td><td>{f}</td></tr>; })}
+ </tbody></table></div>
+ <h2>المشاريع القائمة والمعلنة</h2>
+ {d.projects.length ? <div class="scroll"><table class="stack"><thead><tr><th>المشروع</th><th>المالك أو المطور</th><th>الحالة</th><th>نوع الملكية</th><th>المصدر</th></tr></thead><tbody>
+  {d.projects.map((p) => <tr><td>{p.name}</td><td>{p.owner}</td><td><span class="stat">{PROJECT_STATUS[p.status]}</span></td><td>{p.ownership ?? '—'}{p.foreignEligible ? ' · متاح لغير العُمانيين' : ''}</td><td class="note">{p.source} ({fmtDate(p.updated)})</td></tr>)}
+ </tbody></table></div> : <p>لم تُدرج مشاريع موثقة في هذا الملف بعد.</p>}
+ <p class="note">يفرّق الأطلس بين «معلن» و«قيد التنفيذ» و«منجز». ولا يصدر الدليل شهادة بصحة أي مشروع ولا رأيًا قانونيًا بشأنه، ويُعامل ما ينشره المطور بوصفه مصدرًا ذا مصلحة.</p>
+ {children.length > 0 && <><h2>الملفات التابعة</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">{children.map((c) => <a class="card" href={`/atlas/${c.id}/`}><b>{c.data.nameAr}</b></a>)}</div></>}
+ <div class="box" style="margin-top:22px"><b>الحقول الناقصة:</b> {d.missing.length ? d.missing.join('، ') : 'لا توجد'}</div>
+</div></div></Base>

@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { NEWS_TYPES, fmtDate } from '../../data/site';
+const news = (await getCollection('news')).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base title="المتابعة والتحليل" section="updates"><div class="band"><div class="narrow">
+ <h1>المتابعة والتحليل</h1>
+ <p class="lede">لا نغطي كل خبر، بل ما يغيّر شيئًا في المرجع أو يحتاج إلى شرح. كل مادة ترتبط بالصفحة المرجعية المتأثرة، وتظهر بتاريخ نشرها.</p>
+ {news.map((n) => <div class="news"><time>{fmtDate(n.data.date)}</time> · <span class="stat">{NEWS_TYPES[n.data.type]}</span><h3><a href={`/updates/${n.id}/`}>{n.data.title}</a></h3><p style="margin:0;color:var(--mute)">{n.data.summary}</p></div>)}
+</div></div></Base>

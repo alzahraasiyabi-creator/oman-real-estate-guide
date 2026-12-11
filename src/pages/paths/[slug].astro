@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+export async function getStaticPaths() {
+  return (await getCollection('paths')).map((p) => ({ params: { slug: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+---
+<Base title={p.data.title} description={p.data.summary} section="paths"><div class="band"><div class="narrow">
+ <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/paths/">المسارات</a></div>
+ <h1>{p.data.title}</h1>
+ <p class="lede">{p.data.audience}</p>
+ <div class="short"><b>باختصار:</b> {p.data.summary}</div>
+ <ol class="steps">{p.data.steps.map((s) => <li><b>{s.title}</b><br><span style="color:var(--mute)">{s.text}</span><br><a href={s.link}>{s.linkText} ←</a></li>)}</ol>
+ <p class="note">يُراجع المسار عند تغير أي صفحة فيه.</p>
+</div></div></Base>

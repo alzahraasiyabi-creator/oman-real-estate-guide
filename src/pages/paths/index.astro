@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const paths = await getCollection('paths');
+---
+<Base title="المسارات" section="paths"><div class="band"><div class="wrap">
+ <h1>المسارات</h1><p class="lede">طريق مرتب حسب حاجتك، يجمع لك صفحات المحاور والأدوات بالترتيب الذي تحتاجه.</p>
+ <div class="grid">{paths.map((p) => <a class="card" href={`/paths/${p.id}/`}><h3 style="display:flex;gap:10px;align-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" set:html={p.data.icon} />{p.data.title}</h3><p>{p.data.audience}</p></a>)}</div>
+</div></div></Base>

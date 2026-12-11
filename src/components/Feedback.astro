@@ -1,0 +1,25 @@
+---
+import { SITE } from '../data/site';
+interface Props { page: string }
+const { page } = Astro.props;
+---
+<div class="help" data-fb><span>هل أفادتك هذه الصفحة؟</span><button class="btn o" data-h="1" type="button">نعم</button><button class="btn o" data-h="0" type="button">لا</button></div>
+<details style="margin-top:18px"><summary class="btn o" style="list-style:none">الإبلاغ عن خطأ في الصفحة</summary>
+ <form class="rep" data-rep data-mail={SITE.contactEmail} data-page={page}>
+  <label>نوع الملاحظة<select name="t"><option>معلومة خاطئة</option><option>معلومة قديمة أو نص لم يعد ساريًا</option><option>مصدر لا يعمل</option><option>خطأ في الترجمة أو المصطلح</option><option>أخرى</option></select></label>
+  <label>التفاصيل والمصدر إن وُجد<textarea name="x" rows="3" required></textarea></label>
+  <button class="btn" type="submit">إرسال الملاحظة</button>
+  <p class="note">يفتح الإرسال بريدك الإلكتروني. إن لم يفتح، راسلنا على {SITE.contactEmail}. تصل الملاحظة إلى مسار التصحيح العاجل، ولا يُنشر أي تصحيح قبل اعتماد المؤسس.</p>
+ </form></details>
+<script>
+  document.querySelectorAll('[data-fb]').forEach((el) => el.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+    el.innerHTML = b.dataset.h === '1' ? 'شكرًا لك. يُحتسب ردك ضمن مؤشرات الأثر.' : 'شكرًا لك. سنراجع الصفحة لتحسينها.';
+  }));
+  document.querySelectorAll<HTMLFormElement>('form[data-rep]').forEach((f) => f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(f);
+    const body = `الصفحة: ${f.dataset.page}\nالنوع: ${d.get('t')}\n\n${d.get('x')}`;
+    location.href = `mailto:${f.dataset.mail}?subject=${encodeURIComponent('بلاغ تصحيح: ' + f.dataset.page)}&body=${encodeURIComponent(body)}`;
+  }));
+</script>

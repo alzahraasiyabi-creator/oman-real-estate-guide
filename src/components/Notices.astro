@@ -1,0 +1,10 @@
+---
+import { fmtDate } from '../data/site';
+interface Props { notices: { kind: 'watch' | 'correction' | 'temporary'; text: string; date?: Date }[]; approval: { status: string; withdrawnReason?: string } }
+const { notices, approval } = Astro.props;
+const label = { watch: 'تحت متابعة', correction: 'تصحيح', temporary: 'تنبيه مؤقت لحين التحقق' } as const;
+---
+{approval.status === 'withdrawn' && <div class="warn"><strong>صفحة مسحوبة:</strong> لم تعد هذه المعلومة صالحة. {approval.withdrawnReason}</div>}
+{notices.map((n) => (
+  <div class={n.kind === 'watch' ? 'watch' : 'warn'}><strong>{label[n.kind]}{n.date ? ` (${fmtDate(n.date)})` : ''}:</strong> {n.text}</div>
+))}

@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Feedback from '../../components/Feedback.astro';
+import { FEES } from '../../data/fees';
+import { fmtDate } from '../../data/site';
+---
+<Base title="حاسبة تكاليف الشراء" section="data"><div class="band"><div class="wrap">
+ <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/data/">البيانات والأدوات</a></div>
+ <h1>حاسبة تكاليف الشراء</h1>
+ <p class="lede">احسب التكلفة الكاملة للصفقة قبل الالتزام: السعر، ورسوم التسجيل الرسمية، ورسوم الرهن إن وُجد تمويل، والأتعاب.</p>
+ <div class="watch"><strong>حالة النِّسب:</strong> {FEES.statusNote}</div>
+ <div class="calc">
+  <form id="cf" onsubmit="return false">
+   <div class="fld"><label for="cp">سعر الشراء (ريال عُماني)</label><input id="cp" type="number" inputmode="decimal" min="0" step="1000" value="60000"></div>
+   <div class="fld"><label for="ck">نوع التصرف</label><select id="ck">{FEES.sale.map((s, i) => <option value={i}>{s.label}</option>)}</select></div>
+   <div class="fld"><label for="cl">مبلغ التمويل بالرهن (0 إن لم يكن هناك تمويل)</label><input id="cl" type="number" inputmode="decimal" min="0" step="1000" value="48000"></div>
+   <div class="fld"><label for="cb">أتعاب الوساطة (% من السعر، إن وُجد وسيط)</label><input id="cb" type="number" min="0" step="0.25" value="0"></div>
+   <div class="fld"><label for="cv">أتعاب التثمين (ريال، يطلبها الممول عادة)</label><input id="cv" type="number" min="0" step="10" value="0"></div>
+   <p class="note">أتعاب الوساطة والتثمين يتفق عليها الطرفان وليست رسومًا رسمية؛ أدخل المبلغ الذي عُرض عليك.</p>
+   <p class="note">{FEES.baseNote}</p>
+  </form>
+  <div class="total" aria-live="polite">
+   <div style="color:#cfe3e1">التكلفة الكاملة التقديرية</div>
+   <div class="big" id="ctot">—</div>
+   <div style="color:#cfe3e1;margin-bottom:12px">ريال عُماني، منها <b id="cextra">—</b> فوق سعر الشراء</div>
+   <table><tbody id="cbd"></tbody></table>
+   <p style="font-size:13px;color:#cfe3e1;margin:12px 0 0">نتيجة تقديرية للتوعية، وليست تقييمًا للعقار ولا عرضًا ماليًا. راجع أمانة السجل العقاري قبل الالتزام.</p>
+  </div>
+ </div>
+ <h2>أساس الحساب</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>الرسم</th><th>القيمة</th><th>المرجع</th></tr></thead><tbody>
+  {FEES.sale.map((s) => <tr><td>{s.label}</td><td>{s.text}</td><td>{s.ref}</td></tr>)}
+  <tr><td>تسجيل الرهن</td><td>{FEES.mortgage.text}</td><td>{FEES.mortgage.ref}</td></tr>
+  {[...FEES.fixed, FEES.mortgageForm].map((f) => <tr><td>{f.label}</td><td>{f.amount} ريال</td><td>{f.ref}</td></tr>)}
+ </tbody></table></div>
+ <p class="src"><span class="tag official">بيانات رسمية</span> المصدر: <a href={FEES.sourceUrl}>{FEES.source}</a> · الفترة: نافذ من {FEES.effective} · اطُّلع عليه {fmtDate(new Date(FEES.accessed))}</p>
+ <Feedback page="حاسبة تكاليف الشراء" />
+</div></div></Base>
+<script define:vars={{ FEES }}>
+  const $ = (s) => document.querySelector(s);
+  const n = (v) => Math.max(0, parseFloat(v) || 0), fm = (v) => Math.round(v).toLocaleString('en-US');
+  const calc = () => {
+    const P = n($('#cp').value), L = n($('#cl').value), k = FEES.sale[+$('#ck').value];
+    const reg = k.flat != null ? k.flat : (P * k.pct) / 100;
+    const mort = L > 0 ? Math.min((L * FEES.mortgage.pct) / 100, FEES.mortgage.cap) : 0;
+    const fixed = FEES.fixed.reduce((a, f) => a + f.amount, 0) + (L > 0 ? FEES.mortgageForm.amount : 0);
+    const rows = [['سعر الشراء', P], ['رسم تسجيل التصرف', reg], ['رسم تسجيل الرهن', mort], ['الاستمارات وسند الملكية', fixed], ['أتعاب الوساطة (اتفاقية)', (P * n($('#cb').value)) / 100], ['أتعاب التثمين (اتفاقية)', n($('#cv').value)]];
+    const T = rows.reduce((a, r) => a + r[1], 0);
+    $('#ctot').textContent = fm(T); $('#cextra').textContent = fm(T - P);
+    $('#cbd').innerHTML = rows.map((r) => `<tr><td>${r[0]}</td><td class="num">${fm(r[1])}</td></tr>`).join('');
+  };
+  $('#cf').addEventListener('input', calc); calc();
+</script>

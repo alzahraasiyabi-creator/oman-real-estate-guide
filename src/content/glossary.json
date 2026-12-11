@@ -1,0 +1,178 @@
+[
+ {
+  "id": "usufruct",
+  "term": "حق الانتفاع",
+  "en": "Usufruct",
+  "def": "حق استعمال أرض أو عقار مملوك لغيرك واستغلاله لمدة محددة دون تملك رقبته.",
+  "axis": 4,
+  "approval": "draft"
+ },
+ {
+  "id": "asking-price",
+  "term": "السعر المعروض",
+  "en": "Asking price",
+  "def": "ما يطلبه البائع أو المؤجر في الإعلان، وقد يزيد عن القيمة أو يقل عنها.",
+  "axis": 9,
+  "approval": "draft"
+ },
+ {
+  "id": "transaction-price",
+  "term": "سعر الصفقة",
+  "en": "Transaction price",
+  "def": "المبلغ المتفق عليه فعليًا والمسجل في العقد.",
+  "axis": 9,
+  "approval": "draft"
+ },
+ {
+  "id": "market-value",
+  "term": "القيمة السوقية",
+  "en": "Market value",
+  "def": "المبلغ التقديري الذي يُتوقع أن ينتقل به العقار بين طرفين راغبين ومطّلعين دون إكراه في تاريخ التقييم، ويحدده مثمن مرخص.",
+  "axis": 9,
+  "approval": "draft"
+ },
+ {
+  "id": "rental-value",
+  "term": "القيمة الإيجارية",
+  "en": "Market rent",
+  "def": "الإيجار التقديري الذي يُتوقع أن يحققه العقار في السوق في تاريخ التقييم، ويحدده مثمن مرخص.",
+  "axis": 9,
+  "approval": "draft"
+ },
+ {
+  "id": "lending-value",
+  "term": "القيمة لأغراض التمويل",
+  "en": "Value for lending purposes",
+  "def": "التقدير الذي يعتمده الممول لتحديد مبلغ التمويل، وقد يكون أكثر تحفظًا من القيمة السوقية.",
+  "axis": 9,
+  "approval": "draft"
+ },
+ {
+  "id": "escrow",
+  "term": "حساب الضمان",
+  "en": "Escrow account",
+  "def": "حساب تودع فيه دفعات المشترين في البيع على الخارطة ويُصرف منه وفق مراحل الإنجاز.",
+  "axis": 7,
+  "approval": "draft"
+ },
+ {
+  "id": "itc",
+  "term": "المجمع السياحي المتكامل",
+  "en": "Integrated Tourism Complex (ITC)",
+  "def": "مشروع سياحي مرخص يُسمح فيه لغير العُمانيين بتملك وحدات وفق شروط محددة.",
+  "axis": 2,
+  "approval": "draft"
+ },
+ {
+  "id": "mortgage",
+  "term": "الرهن العقاري",
+  "en": "Mortgage",
+  "def": "تقييد العقار ضمانًا لدين، ويُسجل لدى السجل العقاري.",
+  "axis": 5,
+  "approval": "draft"
+ },
+ {
+  "id": "title-deed",
+  "term": "سند الملكية",
+  "en": "Title deed",
+  "def": "الوثيقة الرسمية التي تثبت ملكية العقار المسجل باسم مالكه.",
+  "axis": 2,
+  "approval": "draft"
+ },
+ {
+  "id": "real-estate-registry",
+  "term": "السجل العقاري",
+  "en": "Real estate registry",
+  "def": "السجل الرسمي الذي تُقيد فيه العقارات والتصرفات الواردة عليها، وينظمه قانون السجل العقاري 56/2026.",
+  "axis": 2,
+  "approval": "draft"
+ },
+ {
+  "id": "off-plan",
+  "term": "البيع على الخارطة",
+  "en": "Off-plan sale",
+  "def": "بيع وحدات عقارية قبل إنجاز بنائها أو أثناءه.",
+  "axis": 7,
+  "approval": "draft"
+ },
+ {
+  "id": "jointly-owned",
+  "term": "العقارات المشتركة",
+  "en": "Jointly owned property",
+  "def": "عقار مقسم إلى وحدات مملوكة ملكية مفرزة مع أجزاء مشتركة، كالبنايات متعددة الشقق.",
+  "axis": 2,
+  "approval": "draft"
+ },
+ {
+  "id": "broker",
+  "term": "الوسيط العقاري",
+  "en": "Real estate broker",
+  "def": "من يتوسط بين أطراف التصرف العقاري مقابل أجر، ويتطلب نشاطه ترخيصًا.",
+  "axis": 8,
+  "approval": "draft"
+ },
+ {
+  "id": "valuer",
+  "term": "المثمن العقاري",
+  "en": "Real estate valuer",
+  "def": "مختص مرخص يقدّر قيمة العقار وفق منهجية معتمدة.",
+  "axis": 9,
+  "approval": "draft"
+ },
+ {
+  "id": "rpi",
+  "term": "الرقم القياسي لأسعار العقارات",
+  "en": "Real Estate Price Index",
+  "def": "مؤشر رسمي يقيس تغير أسعار العقارات مقارنة بسنة أساس، ويصدره المركز الوطني للإحصاء والمعلومات.",
+  "axis": 1,
+  "approval": "draft"
+ },
+ {
+  "id": "trading-value",
+  "term": "القيمة المتداولة",
+  "en": "Total traded value",
+  "def": "مجموع قيم عقود البيع والرهن والمبادلة المسجلة في فترة معينة.",
+  "axis": 1,
+  "approval": "draft"
+ },
+ {
+  "id": "lease-contract",
+  "term": "عقد الإيجار",
+  "en": "Lease agreement",
+  "def": "عقد يمكّن المستأجر من الانتفاع بعقار مدة محددة مقابل أجرة.",
+  "axis": 3,
+  "approval": "draft"
+ },
+ {
+  "id": "rental-yield",
+  "term": "العائد الإيجاري",
+  "en": "Rental yield",
+  "def": "نسبة الإيجار السنوي إلى سعر العقار، وتُحسب إجمالية أو صافية بعد التكاليف.",
+  "axis": 6,
+  "approval": "draft"
+ },
+ {
+  "id": "reit",
+  "term": "صندوق الاستثمار العقاري",
+  "en": "Real estate investment fund",
+  "def": "وعاء استثماري يجمع أموال المستثمرين لتملك عقارات أو تطويرها، ويخضع لتنظيم الجهة الرقابية.",
+  "axis": 6,
+  "approval": "draft"
+ },
+ {
+  "id": "land-use",
+  "term": "استعمال الأرض",
+  "en": "Land use",
+  "def": "الغرض المسموح لاستخدام الأرض: سكني، تجاري، صناعي، سياحي، زراعي، أو مختلط.",
+  "axis": 7,
+  "approval": "draft"
+ },
+ {
+  "id": "exchange",
+  "term": "عقد المبادلة",
+  "en": "Exchange contract",
+  "def": "تصرف يتبادل فيه طرفان ملكية عقارين.",
+  "axis": 2,
+  "approval": "draft"
+ }
+]

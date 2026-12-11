@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { AXES, STATUS } from '../../data/site';
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return AXES.map((a) => ({ params: { slug: a.slug }, props: { a, list: guides.filter((g) => g.data.axis === a.n).sort((x, y) => x.data.order - y.data.order) } }));
+}
+const { a, list } = Astro.props;
+const watched = list.some((g) => g.data.notices.some((n) => n.kind === 'watch'));
+const gl = (await getCollection('glossary')).filter((g) => g.data.axis === a.n);
+---
+<Base title={a.title} description={a.desc} section="axes"><div class="band"><div class="wrap" style="max-width:960px">
+ <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/axes/">المحاور</a></div>
+ <h1><span class="stat">المحور {a.n}</span> {a.title}</h1>
+ <div class="short"><b>عن المحور:</b> {a.desc}</div>
+ {watched && <div class="watch"><strong>تحت متابعة:</strong> بعض صفحات هذا المحور مرتبطة بلوائح لم تصدر بعد، وقد تتغير إجراءاتها.</div>}
+ {a.n === 9 && <div class="watch"><strong>ضابط تحريري:</strong> الدليل لا يقدّم تقييمًا لعقار بعينه، ولا يسمّي نتيجة أي أداة «قيمة سوقية». تُشرح المعايير الدولية للتقييم كمرجع مفاهيمي، ويُرجع في الإلزام إلى النص العُماني.</div>}
+ <div class="grid">{list.map((g) => <a class="card" href={`/guides/${g.id}/`}><h3>{g.data.title}</h3><p>{g.data.summary.slice(0, 120)}…</p><p style="margin-top:8px"><span class={`stat ${STATUS[g.data.approval.status].cls}`}>{STATUS[g.data.approval.status].label}</span></p></a>)}</div>
+ {list.length === 0 && <p>صفحات هذا المحور قيد الإعداد.</p>}
+ {gl.length > 0 && <><h2>مصطلحات المحور</h2><p>{gl.map((g, i) => <>{i > 0 && ' · '}<a href={`/glossary/#${g.id}`}>{g.data.term}</a></>)}</p></>}
+</div></div></Base>

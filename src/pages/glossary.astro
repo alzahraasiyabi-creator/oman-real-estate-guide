@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { axisByN } from '../data/site';
+const gl = (await getCollection('glossary')).sort((a, b) => a.data.term.localeCompare(b.data.term, 'ar'));
+---
+<Base title="معجم المصطلحات" section="axes"><div class="band"><div class="wrap" style="max-width:1000px">
+ <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/axes/">المحاور</a></div>
+ <h1>معجم المصطلحات العقارية</h1>
+ <p class="lede">تعريفات مختصرة للمصطلحات العقارية والقانونية بالعربية، مع مقابلها الإنجليزي المعتمد. هذا المعجم هو أساس قاموس الترجمة الذي يُلزم به نظام الترجمة.</p>
+ <div class="fld" style="max-width:420px"><label for="gq">ابحث في المعجم</label><input id="gq" type="search" placeholder="مثال: انتفاع"></div>
+ <div class="scroll"><table class="stack" id="gt"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف المختصر</th><th>المحور</th></tr></thead><tbody>
+  {gl.map((g) => { const a = axisByN(g.data.axis); return <tr id={g.id}><td><b>{g.data.term}</b></td><td dir="ltr" style="text-align:right">{g.data.en}</td><td>{g.data.def}</td><td><a href={`/axes/${a.slug}/`}>{a.title}</a></td></tr>; })}
+ </tbody></table></div>
+ <p class="note">{gl.length} مصطلحًا حاليًا من أصل نحو 100 مستهدفة عند الإطلاق · التعريفات مسودات بانتظار الاعتماد</p>
+</div></div></Base>
+<script>
+  const n = (s: string) => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  const q = document.getElementById('gq') as HTMLInputElement;
+  q.addEventListener('input', () => { const v = n(q.value.trim()); document.querySelectorAll<HTMLTableRowElement>('#gt tbody tr').forEach((r) => (r.style.display = !v || n(r.textContent || '').includes(v) ? '' : 'none')); });
+  if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.style.setProperty('background', 'var(--bg2)');
+</script>

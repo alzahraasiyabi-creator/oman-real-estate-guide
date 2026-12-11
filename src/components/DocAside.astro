@@ -1,0 +1,31 @@
+---
+import { STATUS, SOURCE_KIND, REVIEW, CATEGORIES, fmtDate } from '../data/site';
+interface Props {
+  approval: { status: keyof typeof STATUS; approvedOn?: Date };
+  lastReviewed: Date;
+  sources: { title: string; url?: string; kind: keyof typeof SOURCE_KIND; accessed: Date }[];
+  updates?: { date: Date; note: string }[];
+  needsReview?: (keyof typeof REVIEW)[];
+  translation?: 'machine' | 'reviewed';
+  axisTitle?: string;
+}
+const { approval, lastReviewed, sources, updates = [], needsReview = [], translation, axisTitle } = Astro.props;
+const st = STATUS[approval.status];
+---
+<aside>
+ <div class="box"><h3>توثيق الصفحة</h3><dl class="meta">
+  {axisTitle && <><dt>المحور</dt><dd>{axisTitle}</dd></>}
+  <dt>آخر مراجعة</dt><dd>{fmtDate(lastReviewed)}</dd>
+  <dt>الحالة</dt><dd><span class={`stat ${st.cls}`}>{st.label}</span></dd>
+  {approval.approvedOn && <><dt>اعتُمدت</dt><dd>{fmtDate(approval.approvedOn)}</dd></>}
+  {translation && <><dt>الترجمة</dt><dd>{translation === 'reviewed' ? 'مراجَعة بشريًا' : 'آلية'}</dd></>}
+  {needsReview.length > 0 && <><dt>تحتاج</dt><dd>{needsReview.map((r) => REVIEW[r]).join('، ')}</dd></>}
+ </dl></div>
+ <div class="box"><h3>المصادر</h3><ol style="padding-inline-start:18px;margin:0">
+  {sources.map((s) => <li>{s.url ? <a href={s.url} rel="noopener">{s.title}</a> : s.title} <span class="note">({SOURCE_KIND[s.kind]} · اطُّلع عليه {fmtDate(s.accessed)})</span></li>)}
+ </ol></div>
+ {updates.length > 0 && <div class="box"><h3>سجل التحديثات</h3><ul style="padding-inline-start:18px;margin:0">
+  {[...updates].sort((a, b) => +b.date - +a.date).map((u) => <li>{fmtDate(u.date)}: {u.note}</li>)}
+ </ul></div>}
+ <div class="box"><h3>أنواع المعلومة</h3><p style="margin:0;display:flex;flex-wrap:wrap;gap:6px">{CATEGORIES.map((c) => <span class={`tag ${c.key}`}>{c.label}</span>)}</p><a href="/about/#methodology" style="font-size:14px">كيف نصنّف المعلومة؟</a></div>
+</aside>

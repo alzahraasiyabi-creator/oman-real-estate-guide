@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const all = await getCollection('atlas');
+const gov = all.find((a) => a.data.level === 'governorate');
+const ws = all.filter((a) => a.data.level === 'wilayat');
+---
+<Base title="الأطلس العقاري" section="atlas"><div class="band"><div class="wrap">
+ <h1>الأطلس العقاري</h1>
+ <p class="lede">قاعدة معلومات جغرافية ومعرفية، لا مجموعة خرائط: لكل محافظة وولاية ومنطقة ومشروع ملف بالحقول نفسها، ولكل حقل مصدر وتاريخ تحديث. يبدأ الإطلاق بمحافظة مسقط، وتتوسع التغطية والخرائط مع مراحل التنفيذ.</p>
+ <p class="note">المستويات: المحافظة ← الولاية ← المنطقة أو الحي ← المشروع. يرث كل مستوى سياقه من المستوى الأعلى.</p>
+ <div class="map">
+  <div><svg viewBox="0 0 520 340" role="img" aria-label="مخطط تخطيطي لولايات محافظة مسقط">
+   <rect style="fill:var(--bg2)" width="520" height="340" rx="16"/><path style="fill:light-dark(#cfe4e6,#1b3d44)" d="M0 0h520v30H0z"/><text style="fill:var(--mute)" x="260" y="21" font-size="13" text-anchor="middle">بحر عُمان</text>
+   {ws.filter((w) => w.data.map).map((w) => { const m = w.data.map!; return <a href={`/atlas/${w.id}/`} aria-label={`ولاية ${w.data.nameAr}`}><rect class="w" x={m.x} y={m.y} width={m.w} height={m.h} style="fill:var(--bg);stroke:var(--pri)" stroke-width="1.5" /><text style="fill:var(--ink)" x={m.x + m.w / 2} y={m.y + m.h / 2 + 5} font-size="15" font-weight="500" text-anchor="middle" pointer-events="none">{w.data.nameAr}</text></a>; })}
+  </svg><p class="note">مخطط تخطيطي يرتب الولايات تقريبيًا، وليس خريطة بحدود حقيقية. الخرائط المبسطة تظهر في مرحلة البيانات، والتفاعلية بطبقاتها في مرحلة التوسع.</p></div>
+  <div>
+   {gov && <a class="card" href={`/atlas/${gov.id}/`}><span class="stat">محافظة</span><h3 style="margin-top:8px">{gov.data.nameAr}</h3><p>{gov.data.fields.uses.value}</p></a>}
+   <h2>الولايات</h2>
+   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">{ws.map((w) => <a class="card" href={`/atlas/${w.id}/`}><b>{w.data.nameAr}</b><p dir="ltr" style="text-align:right">{w.data.nameEn}</p></a>)}</div>
+  </div>
+ </div>
+</div></div></Base>
